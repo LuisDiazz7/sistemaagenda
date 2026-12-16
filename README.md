@@ -40,3 +40,7 @@ funciona en Chrome (Android) y Safari (iPhone).
 
 Precios y productos: [`src/productos.js`](src/productos.js). Un cambio de precio solo afecta las
 ventas nuevas; las anteriores guardan el precio con que se vendieron.
+
+**Sopaipillas:** $400 cada una o 3 por $1.000. La promoción se calcula dentro de cada venta:
+4 sopaipillas en una venta = $1.400, pero 3 clientes distintos que compran 1 cada uno = $400 c/u
+($1.200 en total). Para otra promoción, agrega `promo: { cantidad, precio }` al producto.
