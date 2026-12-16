@@ -8,6 +8,7 @@ export default function Vender({ version, onVenta }) {
   const [carrito, setCarrito] = useState({}) // { idProducto: cantidad }
   const [pagaCon, setPagaCon] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const [preguntaPago, setPreguntaPago] = useState(false)
   const [mensaje, setMensaje] = useState(null)
   const [hoyTotal, setHoyTotal] = useState(null)
 
@@ -47,18 +48,22 @@ export default function Vender({ version, onVenta }) {
   const pago = Number(pagaCon.replace(/\D/g, '')) || 0
   const vuelto = pago - total
 
-  async function registrar() {
+  async function registrar(metodoPago) {
     if (!items.length) return
     setGuardando(true)
     try {
-      const { pendiente } = await registrarVenta(items.map(({ promo: _promo, ...i }) => i))
+      const { pendiente } = await registrarVenta(
+        items.map(({ promo: _promo, ...i }) => i),
+        metodoPago,
+      )
+      setPreguntaPago(false)
       setCarrito({})
       setPagaCon('')
       setMensaje({
         tipo: pendiente ? 'pendiente' : 'ok',
         texto: pendiente
-          ? `Venta de ${pesos(total)} guardada en el teléfono (sin internet).`
-          : `Venta de ${pesos(total)} registrada.`,
+          ? `Venta de ${pesos(total)} (${metodoPago}) guardada en el teléfono (sin internet).`
+          : `Venta de ${pesos(total)} en ${metodoPago} registrada.`,
       })
       onVenta()
     } catch {
@@ -159,7 +164,11 @@ export default function Vender({ version, onVenta }) {
           <button className="boton boton-secundario" onClick={() => setCarrito({})} disabled={!items.length || guardando}>
             Limpiar
           </button>
-          <button className="boton boton-principal boton-grande" onClick={registrar} disabled={!items.length || guardando}>
+          <button
+            className="boton boton-principal boton-grande"
+            onClick={() => setPreguntaPago(true)}
+            disabled={!items.length || guardando}
+          >
             {guardando ? 'Guardando…' : `Registrar venta ${total ? pesos(total) : ''}`}
           </button>
         </div>
@@ -173,9 +182,38 @@ export default function Vender({ version, onVenta }) {
             </span>
             <strong>{pesos(total)}</strong>
           </a>
-          <button className="boton boton-principal" onClick={registrar} disabled={guardando}>
+          <button className="boton boton-principal" onClick={() => setPreguntaPago(true)} disabled={guardando}>
             {guardando ? 'Guardando…' : 'Registrar'}
           </button>
+        </div>
+      )}
+
+      {preguntaPago && items.length > 0 && (
+        <div className="hoja-fondo" onClick={() => !guardando && setPreguntaPago(false)}>
+          <div
+            className="hoja"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-pago"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="titulo-pago">¿Cómo pagó?</h2>
+            <p className="hoja-total">{pesos(total)}</p>
+            {pago > 0 && vuelto >= 0 && <p className="vuelto">Vuelto {pesos(vuelto)}</p>}
+            <div className="hoja-opciones">
+              <button className="opcion-pago" onClick={() => registrar('efectivo')} disabled={guardando} autoFocus>
+                <span aria-hidden="true">💵</span>
+                Efectivo
+              </button>
+              <button className="opcion-pago" onClick={() => registrar('transferencia')} disabled={guardando}>
+                <span aria-hidden="true">📱</span>
+                Transferencia
+              </button>
+            </div>
+            <button className="boton boton-secundario" onClick={() => setPreguntaPago(false)} disabled={guardando}>
+              {guardando ? 'Guardando…' : 'Cancelar'}
+            </button>
+          </div>
         </div>
       )}
 

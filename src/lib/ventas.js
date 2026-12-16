@@ -23,13 +23,14 @@ async function subir(venta) {
 }
 
 /** Registra una venta. Devuelve { pendiente: true } si quedó guardada sin internet. */
-export async function registrarVenta(items) {
+export async function registrarVenta(items, metodoPago) {
   const venta = {
     id: crypto.randomUUID(),
     fecha: hoy(),
     created_at: new Date().toISOString(),
     items,
     total: items.reduce((s, i) => s + i.subtotal, 0),
+    metodo_pago: metodoPago,
   }
   try {
     await subir(venta)
@@ -64,12 +65,12 @@ async function traerTodo(consulta) {
 
 export function ventasDelDia(fecha) {
   return traerTodo(() =>
-    supabase.from('ventas').select('id, created_at, items, total').eq('fecha', fecha).order('created_at', { ascending: false }),
+    supabase.from('ventas').select('id, created_at, items, total, metodo_pago').eq('fecha', fecha).order('created_at', { ascending: false }),
   )
 }
 
 export function resumenDiario() {
-  return traerTodo(() => supabase.from('resumen_diario').select('fecha, ventas, total').order('fecha', { ascending: false }))
+  return traerTodo(() => supabase.from('resumen_diario').select('fecha, ventas, total, efectivo, transferencia').order('fecha', { ascending: false }))
 }
 
 export function resumenProductos() {

@@ -281,3 +281,40 @@ pre { padding: 0.75rem; white-space: pre-wrap; word-break: break-all; }
 .dia-barra { grid-area: barra; height: 8px; background: var(--verde-claro); border-radius: 4px; overflow: hidden; }
 .dia-barra span { display: block; height: 100%; background: var(--verde); border-radius: 4px; }
 .producto-promo { font-weight: 600; font-size: 0.85em; color: var(--rojo); }
+
+/* ---------- Pregunta de pago ---------- */
+.hoja-fondo {
+  position: fixed; inset: 0; z-index: 30;
+  background: rgb(0 0 0 / 0.4);
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: aparecer 0.15s ease-out;
+}
+.hoja {
+  width: 100%; max-width: 520px;
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  padding: 1.25rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  display: grid; gap: 0.75rem; text-align: center;
+  animation: subir-hoja 0.2s ease-out;
+}
+.hoja h2 { margin: 0; font-size: 1.25rem; }
+.hoja-total { margin: 0; font-size: 2rem; font-weight: 700; color: var(--verde); font-variant-numeric: tabular-nums; }
+.hoja .vuelto { margin: 0; }
+.hoja-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.opcion-pago {
+  display: grid; justify-items: center; gap: 0.3rem;
+  padding: 1.1rem 0.5rem;
+  border: 2px solid var(--verde); border-radius: 16px;
+  background: var(--verde-claro); color: var(--verde);
+  font-weight: 700; font-size: 1.1rem;
+}
+.opcion-pago span { font-size: 2rem; }
+.opcion-pago:active:not(:disabled) { background: var(--verde); color: #fff; }
+@keyframes aparecer { from { opacity: 0; } }
+@keyframes subir-hoja { from { transform: translateY(40px); } }
+@media (prefers-reduced-motion: reduce) { .hoja-fondo, .hoja { animation: none; } }
+
+/* ---------- Totales por método ---------- */
+.metodos { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; font-size: 0.95rem; }
+.metodos strong { font-variant-numeric: tabular-nums; }
+.venta-metodo { font-size: 0.8rem; color: var(--suave); }

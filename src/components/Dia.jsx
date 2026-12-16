@@ -18,6 +18,7 @@ export default function Dia({ fecha, setFecha, version, onCambio }) {
 
   const { ventas, cargando, error } = estado
   const total = ventas.reduce((s, v) => s + v.total, 0)
+  const transferencia = ventas.reduce((s, v) => s + (v.metodo_pago === 'transferencia' ? v.total : 0), 0)
 
   const porProducto = {}
   for (const v of ventas)
@@ -64,6 +65,16 @@ export default function Dia({ fecha, setFecha, version, onCambio }) {
         <span>Vendido en el día</span>
         <strong>{cargando ? '…' : pesos(total)}</strong>
         <span className="suave">{cargando ? '' : `${ventas.length} ventas`}</span>
+        {!cargando && ventas.length > 0 && (
+          <div className="metodos">
+            <span>
+              💵 Efectivo <strong>{pesos(total - transferencia)}</strong>
+            </span>
+            <span>
+              📱 Transferencia <strong>{pesos(transferencia)}</strong>
+            </span>
+          </div>
+        )}
       </section>
 
       {error && <p className="error">No se pudieron cargar las ventas. Revisa tu conexión.</p>}
@@ -105,6 +116,9 @@ export default function Dia({ fecha, setFecha, version, onCambio }) {
                 <div className="venta-hora">{hora(v.created_at)}</div>
                 <div className="venta-detalle">
                   {v.items.map((i) => `${i.cantidad} × ${i.nombre}`).join(', ')}
+                  <div className="venta-metodo">
+                    {v.metodo_pago === 'transferencia' ? '📱 Transferencia' : '💵 Efectivo'}
+                  </div>
                 </div>
                 <div className="venta-total">{pesos(v.total)}</div>
                 <button className="boton-borrar" onClick={() => borrar(v)} aria-label="Borrar venta">

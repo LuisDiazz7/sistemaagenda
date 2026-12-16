@@ -18,6 +18,8 @@ export default function Resumen({ version, onVerDia }) {
   const { cargando, dias, productos, error } = estado
   const total = dias.reduce((s, d) => s + Number(d.total), 0)
   const nVentas = dias.reduce((s, d) => s + d.ventas, 0)
+  const efectivo = dias.reduce((s, d) => s + Number(d.efectivo), 0)
+  const transferencia = dias.reduce((s, d) => s + Number(d.transferencia), 0)
   const mejor = Math.max(1, ...dias.map((d) => Number(d.total)))
 
   return (
@@ -30,6 +32,16 @@ export default function Resumen({ version, onVerDia }) {
             {dias.length} {dias.length === 1 ? 'día' : 'días'} · {nVentas} ventas
             {dias.length > 0 && ` · promedio ${pesos(total / dias.length)} por día`}
           </span>
+        )}
+        {!cargando && dias.length > 0 && (
+          <div className="metodos">
+            <span>
+              💵 Efectivo <strong>{pesos(efectivo)}</strong>
+            </span>
+            <span>
+              📱 Transferencia <strong>{pesos(transferencia)}</strong>
+            </span>
+          </div>
         )}
       </section>
 
@@ -48,7 +60,9 @@ export default function Resumen({ version, onVerDia }) {
                     <span style={{ width: `${(Number(d.total) / mejor) * 100}%` }} />
                   </span>
                   <span className="dia-total">{pesos(d.total)}</span>
-                  <span className="suave dia-ventas">{d.ventas} ventas ›</span>
+                  <span className="suave dia-ventas">
+                    💵 {pesos(d.efectivo)} · 📱 {pesos(d.transferencia)} · {d.ventas} ventas ›
+                  </span>
                 </button>
               </li>
             ))}

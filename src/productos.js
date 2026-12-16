@@ -5,7 +5,7 @@ export const PRODUCTOS = [
   {
     id: 'empanada-mechada',
     nombre: 'Empanada mechada',
-    precio: 2200,
+    precio: 2000,
     emoji: '🥟',
     voz: ['empanada mechada', 'empanada de mechada', 'empanada de carne mechada', 'mechada'],
   },

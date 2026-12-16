@@ -9,6 +9,7 @@ create table if not exists public.ventas (
   -- [{ "id": "fruna", "nombre": "Fruna", "precio": 700, "cantidad": 2, "subtotal": 1400 }, ...]
   items       jsonb not null check (jsonb_typeof(items) = 'array'),
   total       integer not null check (total >= 0),
+  metodo_pago text not null default 'efectivo' check (metodo_pago in ('efectivo', 'transferencia')),
   created_at  timestamptz not null default now()
 );
 
@@ -38,7 +39,9 @@ with (security_invoker = true) as
 select
   fecha,
   count(*)::int     as ventas,
-  sum(total)::bigint as total
+  sum(total)::bigint as total,
+  coalesce(sum(total) filter (where metodo_pago = 'efectivo'), 0)::bigint      as efectivo,
+  coalesce(sum(total) filter (where metodo_pago = 'transferencia'), 0)::bigint as transferencia
 from public.ventas
 group by fecha;
 
