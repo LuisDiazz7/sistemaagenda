@@ -1,6 +1,14 @@
 // Lista de productos y precios. Para cambiar un precio o agregar un producto, edita aquí.
 // `voz`: frases que se reconocen al dictar (sin tildes, en minúscula; el plural se acepta solo).
 // Si dos productos comparten palabras, gana la frase más larga.
+
+// "fruna de piña", "bebida piña", "piña"… → todas las formas de nombrar una variante.
+const variantes = (nombres, prefijos, sufijos = []) =>
+  nombres.flatMap((n) => [...prefijos.map((p) => `${p} ${n}`), ...sufijos.map((s) => `${n} ${s}`), n])
+
+const SABORES_FRUNA = ['frucola', 'fru cola', 'orange', 'pina', 'frutal']
+const MARCAS_LATA = ['coca cola', 'cocacola', 'coca', 'sprite', 'esprite', 'fanta']
+
 export const PRODUCTOS = [
   {
     id: 'empanada-mechada',
@@ -45,7 +53,13 @@ export const PRODUCTOS = [
     nombre: 'Bebida en lata',
     precio: 1000,
     emoji: '🥤',
-    voz: ['bebida en lata', 'bebida', 'lata'],
+    detalle: 'Coca-Cola, Sprite, Fanta',
+    voz: [
+      'bebida en lata',
+      'bebida',
+      'lata',
+      ...variantes(MARCAS_LATA, ['bebida', 'bebida de', 'lata de'], ['en lata']),
+    ],
   },
   {
     id: 'score',
@@ -58,8 +72,14 @@ export const PRODUCTOS = [
     id: 'fruna',
     nombre: 'Fruna',
     precio: 700,
-    emoji: '🍬',
-    voz: ['fruna'],
+    emoji: '🧃',
+    detalle: 'Bebida: Frucola, Orange, Piña, Frutal',
+    voz: [
+      'bebida fruna',
+      'bebida de fruna',
+      'fruna',
+      ...variantes(SABORES_FRUNA, ['bebida fruna de', 'bebida fruna', 'fruna de', 'fruna', 'bebida de', 'bebida']),
+    ],
   },
   {
     id: 'paneton-donofrio',

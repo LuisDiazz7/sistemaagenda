@@ -98,6 +98,7 @@ export default function Vender({ version, onVenta }) {
                 {p.emoji}
               </span>
               <span className="producto-nombre">{p.nombre}</span>
+              {p.detalle && <span className="producto-detalle">{p.detalle}</span>}
               <span className="producto-precio">
                 {pesos(p.precio)}
                 {p.promo && <span className="producto-promo"> · {p.promo.cantidad} × {pesos(p.promo.precio)}</span>}
