@@ -96,6 +96,31 @@ const PRODUCTOS_FERIA = [
     emoji: '🎁',
     voz: ['paneton de sayon', 'paneton sayon', 'sayon', 'saillon', 'sallon', 'zayon'],
   },
+  // "chocolate" a secas no se reconoce a propósito: hay dos con distinto precio.
+  {
+    id: 'chocolate-sol-cuzco',
+    nombre: 'Chocolate Sol de Cuzco',
+    precio: 1300,
+    emoji: '🍫',
+    voz: variantes(
+      ['sol de cuzco', 'sol del cuzco', 'sol de cusco', 'sol del cusco', 'sol cuzco', 'sol cusco', 'cuzco', 'cusco'],
+      ['chocolate', 'chocolate de', 'chocolate del'],
+    ),
+  },
+  {
+    id: 'chocolate-espanola',
+    nombre: 'Chocolate Española',
+    precio: 1800,
+    emoji: '🍫',
+    voz: variantes(['espanola', 'espanol'], ['chocolate', 'chocolate la', 'chocolate de la', 'la']),
+  },
+  {
+    id: 'leche',
+    nombre: 'Leche',
+    precio: 1800,
+    emoji: '🥛',
+    voz: ['leche'],
+  },
 ]
 
 // Productos con dos tamaños: se reconocen por tamaño ("papas grandes") o por precio ("papas de dos mil").
