@@ -1,4 +1,5 @@
-// Lista de productos y precios. Para cambiar un precio o agregar un producto, edita aquí.
+// Listas de productos y precios. Para cambiar un precio o agregar un producto, edita aquí.
+// Cada usuario ve una sola lista (ver CATALOGOS, al final).
 // `voz`: frases que se reconocen al dictar (sin tildes, en minúscula; el plural se acepta solo).
 // Si dos productos comparten palabras, gana la frase más larga.
 
@@ -9,7 +10,7 @@ const variantes = (nombres, prefijos, sufijos = []) =>
 const SABORES_FRUNA = ['frucola', 'fru cola', 'orange', 'pina', 'frutal']
 const MARCAS_LATA = ['coca cola', 'cocacola', 'coca', 'sprite', 'esprite', 'fanta']
 
-export const PRODUCTOS = [
+const PRODUCTOS_FERIA = [
   {
     id: 'empanada-mechada',
     nombre: 'Empanada mechada',
@@ -97,7 +98,67 @@ export const PRODUCTOS = [
   },
 ]
 
-export const PRODUCTO_POR_ID = Object.fromEntries(PRODUCTOS.map((p) => [p.id, p]))
+// Productos con dos tamaños: se reconocen por tamaño ("papas grandes") o por precio ("papas de dos mil").
+const PAPAS = ['papa frita', 'papa']
+const SALCHIPAPAS = ['salchipapa', 'salchi papa', 'salchicha papa', 'salchicha con papa']
+const porTamano = (nombres, tamano, precios) => [
+  ...nombres.flatMap((n) => [
+    `${n} ${tamano}`,
+    ...precios.flatMap((p) => [`${n} ${p}`, `${n} de ${p}`, `${n} de a ${p}`, `${n} ${tamano} de ${p}`]),
+  ]),
+  ...precios.map((p) => `de ${p}`), // "dos papas de mil y una de dos mil"
+]
+
+const PRODUCTOS_PAPAS = [
+  {
+    id: 'papas-chicas',
+    nombre: 'Papas fritas chicas',
+    precio: 1000,
+    emoji: '🍟',
+    // si no dice el tamaño, se asume la chica
+    voz: [...PAPAS, ...porTamano(PAPAS, 'chica', ['mil', '1000', 'luca', 'una luca'])],
+  },
+  {
+    id: 'papas-grandes',
+    nombre: 'Papas fritas grandes',
+    precio: 2000,
+    emoji: '🍟',
+    voz: porTamano(PAPAS, 'grande', ['dos mil', '2 mil', '2000', 'dos luca', '2 luca']),
+  },
+  {
+    id: 'salchipapa-chica',
+    nombre: 'Salchipapa chica',
+    precio: 1500,
+    emoji: '🌭',
+    voz: [
+      ...SALCHIPAPAS,
+      ...porTamano(SALCHIPAPAS, 'chica', ['mil quinientos', 'mil 500', '1500', 'luca y media', 'luca quinientos']),
+    ],
+  },
+  {
+    id: 'salchipapa-grande',
+    nombre: 'Salchipapa grande',
+    precio: 2500,
+    emoji: '🌭',
+    voz: porTamano(SALCHIPAPAS, 'grande', [
+      'dos mil quinientos',
+      '2 mil quinientos',
+      '2 mil 500',
+      '2500',
+      'dos luca y media',
+      'dos luca quinientos',
+    ]),
+  },
+]
+
+// Qué lista ve cada usuario: se guarda en Supabase, en app_metadata.catalogo del usuario
+// (solo se puede cambiar desde el panel o por SQL). Sin valor, ve la lista 'feria'.
+export const CATALOGOS = {
+  feria: { productos: PRODUCTOS_FERIA, ejemplo: 'dos empanadas de queso, una bebida y tres frunas' },
+  papas: { productos: PRODUCTOS_PAPAS, ejemplo: 'dos papas fritas de mil y una salchipapa grande' },
+}
+
+export const catalogoDe = (usuario) => CATALOGOS[usuario?.app_metadata?.catalogo] ?? CATALOGOS.feria
 
 /**
  * Precio de `cantidad` unidades de un producto en UNA venta.

@@ -20,7 +20,7 @@ export default function App() {
   if (!configurado) return <SinConfiguracion />
   if (sesion === undefined) return <div className="cargando pantalla-centro">Cargando…</div>
   if (!sesion) return <Login />
-  return <Principal />
+  return <Principal key={sesion.user.id} usuario={sesion.user} />
 }
 
 const PESTANAS = [
@@ -29,18 +29,18 @@ const PESTANAS = [
   { id: 'resumen', texto: 'Resumen', icono: '📊' },
 ]
 
-function Principal() {
+function Principal({ usuario }) {
   const [pestana, setPestana] = useState('vender')
   const [fechaDia, setFechaDia] = useState(hoy())
   const [version, setVersion] = useState(0) // sube cada vez que cambian las ventas
-  const [pendientes, setPendientes] = useState(ventasPendientes().length)
+  const [pendientes, setPendientes] = useState(() => ventasPendientes(usuario).length)
 
   const sincronizar = useCallback(async () => {
-    if (ventasPendientes().length === 0) return
-    const quedan = await sincronizarPendientes()
+    if (ventasPendientes(usuario).length === 0) return
+    const quedan = await sincronizarPendientes(usuario)
     setPendientes(quedan)
     setVersion((v) => v + 1)
-  }, [])
+  }, [usuario])
 
   useEffect(() => {
     sincronizar()
@@ -49,7 +49,7 @@ function Principal() {
   }, [sincronizar])
 
   const ventaCambiada = () => {
-    setPendientes(ventasPendientes().length)
+    setPendientes(ventasPendientes(usuario).length)
     setVersion((v) => v + 1)
   }
 
@@ -82,7 +82,7 @@ function Principal() {
       )}
 
       <main className="contenido">
-        {pestana === 'vender' && <Vender version={version} onVenta={ventaCambiada} />}
+        {pestana === 'vender' && <Vender usuario={usuario} version={version} onVenta={ventaCambiada} />}
         {pestana === 'dia' && (
           <Dia fecha={fechaDia} setFecha={setFechaDia} version={version} onCambio={ventaCambiada} />
         )}

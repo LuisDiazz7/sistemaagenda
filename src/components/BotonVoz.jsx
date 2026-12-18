@@ -1,10 +1,9 @@
 import { useRef, useState } from 'react'
 import { interpretarVoz } from '../lib/voz.js'
-import { PRODUCTO_POR_ID } from '../productos.js'
 
 const Reconocimiento = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
 
-export default function BotonVoz({ onProductos }) {
+export default function BotonVoz({ catalogo, onProductos }) {
   const [escuchando, setEscuchando] = useState(false)
   const [texto, setTexto] = useState('')
   const [resultado, setResultado] = useState(null)
@@ -52,7 +51,7 @@ export default function BotonVoz({ onProductos }) {
       setEscuchando(false)
       const frase = final.trim()
       if (!frase) return
-      const encontrados = interpretarVoz(frase)
+      const encontrados = interpretarVoz(frase, catalogo.productos)
       if (encontrados.length) onProductos(encontrados)
       setResultado({ encontrados })
     }
@@ -76,7 +75,7 @@ export default function BotonVoz({ onProductos }) {
         </span>
         <span>{escuchando ? 'Escuchando… toca para terminar' : 'Decir lo vendido'}</span>
       </button>
-      <p className="voz-ayuda suave">Ej: “dos empanadas de queso, una bebida y tres frunas”</p>
+      <p className="voz-ayuda suave">Ej: “{catalogo.ejemplo}”</p>
 
       {texto && <p className="voz-texto">“{texto}”</p>}
       {resultado?.error && <p className="error">{resultado.error}</p>}
@@ -84,7 +83,7 @@ export default function BotonVoz({ onProductos }) {
         (resultado.encontrados.length ? (
           <p className="voz-ok">
             Agregado:{' '}
-            {resultado.encontrados.map((e) => `${e.cantidad} × ${PRODUCTO_POR_ID[e.id].nombre}`).join(', ')}
+            {resultado.encontrados.map((e) => `${e.cantidad} × ${catalogo.productos.find((p) => p.id === e.id).nombre}`).join(', ')}
           </p>
         ) : (
           <p className="error">No reconocí ningún producto. Inténtalo de nuevo o tócalo en la lista.</p>

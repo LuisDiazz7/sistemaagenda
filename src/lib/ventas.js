@@ -5,11 +5,20 @@ const COLA = 'ventas-pendientes'
 
 // Ventas que no se pudieron guardar por falta de internet: quedan en el teléfono
 // y se suben solas cuando vuelve la conexión.
-export function ventasPendientes() {
+function leerCola() {
   try { return JSON.parse(localStorage.getItem(COLA)) ?? [] } catch { return [] }
 }
 function guardarPendientes(lista) {
   localStorage.setItem(COLA, JSON.stringify(lista))
+}
+
+/**
+ * Ventas pendientes de este usuario. Dos personas pueden usar el mismo teléfono, y las
+ * ventas de una nunca deben subirse a la cuenta de la otra.
+ * Las guardadas antes de existir user_id son de la lista original ('feria').
+ */
+export function ventasPendientes(usuario) {
+  return leerCola().filter((v) => (v.user_id ? v.user_id === usuario.id : !usuario.app_metadata?.catalogo))
 }
 
 function esErrorDeRed(error) {
@@ -23,9 +32,10 @@ async function subir(venta) {
 }
 
 /** Registra una venta. Devuelve { pendiente: true } si quedó guardada sin internet. */
-export async function registrarVenta(items, metodoPago) {
+export async function registrarVenta(items, metodoPago, usuario) {
   const venta = {
     id: crypto.randomUUID(),
+    user_id: usuario.id,
     fecha: hoy(),
     created_at: new Date().toISOString(),
     items,
@@ -37,19 +47,20 @@ export async function registrarVenta(items, metodoPago) {
     return { pendiente: false, venta }
   } catch (error) {
     if (!esErrorDeRed(error)) throw error
-    guardarPendientes([...ventasPendientes(), venta])
+    guardarPendientes([...leerCola(), venta])
     return { pendiente: true, venta }
   }
 }
 
-/** Intenta subir las ventas pendientes. Devuelve cuántas quedan. */
-export async function sincronizarPendientes() {
-  const restantes = []
-  for (const venta of ventasPendientes()) {
-    try { await subir(venta) } catch { restantes.push(venta) }
+/** Intenta subir las ventas pendientes de este usuario. Devuelve cuántas quedan. */
+export async function sincronizarPendientes(usuario) {
+  for (const venta of ventasPendientes(usuario)) {
+    try {
+      await subir(venta)
+      guardarPendientes(leerCola().filter((v) => v.id !== venta.id))
+    } catch { /* queda en la cola para el próximo intento */ }
   }
-  guardarPendientes(restantes)
-  return restantes.length
+  return ventasPendientes(usuario).length
 }
 
 async function traerTodo(consulta) {

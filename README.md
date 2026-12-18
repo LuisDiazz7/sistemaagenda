@@ -41,6 +41,16 @@ funciona en Chrome (Android) y Safari (iPhone).
 Precios y productos: [`src/productos.js`](src/productos.js). Un cambio de precio solo afecta las
 ventas nuevas; las anteriores guardan el precio con que se vendieron.
 
+**Productos por usuario:** cada usuario ve una lista (`CATALOGOS` en `src/productos.js`). Sin
+configurar nada ve la lista `feria`. Para darle la lista `papas`, ejecuta en el SQL Editor y
+luego pídele que salga y vuelva a entrar:
+
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data || '{"catalogo": "papas"}'
+where email = 'correo@ejemplo.com';
+```
+
 **Sopaipillas:** $400 cada una o 3 por $1.000. La promoción se calcula dentro de cada venta:
 4 sopaipillas en una venta = $1.400, pero 3 clientes distintos que compran 1 cada uno = $400 c/u
 ($1.200 en total). Para otra promoción, agrega `promo: { cantidad, precio }` al producto.

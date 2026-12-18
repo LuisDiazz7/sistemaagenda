@@ -1,5 +1,3 @@
-import { PRODUCTOS } from '../productos.js'
-
 const NUMEROS = {
   un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8,
   nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16,
@@ -15,6 +13,7 @@ export function normalizar(texto) {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/['’`´]/g, '')
+    .replace(/(\d)[.,](?=\d{3}(?!\d))/g, '$1') // "$2.000" → 2000
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 }
@@ -24,13 +23,19 @@ function escapar(s) {
 }
 
 // Cada palabra acepta plural (s / es). Frases más largas primero.
-const FRASES = PRODUCTOS.flatMap((p) =>
+const compilar = (productos) => productos.flatMap((p) =>
   p.voz.map((frase) => {
     const palabras = normalizar(frase).split(' ')
     const patron = palabras.map((w) => (/^\d+$/.test(w) ? w : `${escapar(w)}(?:e?s)?`)).join('\\s+')
     return { id: p.id, largo: frase.length, regex: new RegExp(`(?<![a-z0-9])${patron}(?![a-z0-9])`, 'g') }
   }),
 ).sort((a, b) => b.largo - a.largo)
+
+const compiladas = new WeakMap()
+function frasesDe(productos) {
+  if (!compiladas.has(productos)) compiladas.set(productos, compilar(productos))
+  return compiladas.get(productos)
+}
 
 function numeroEn(trozo) {
   const tokens = trozo.split(' ').filter(Boolean)
@@ -45,16 +50,16 @@ function numeroEn(trozo) {
 }
 
 /**
- * Convierte una frase dictada en productos y cantidades.
+ * Convierte una frase dictada en productos y cantidades, buscando solo en `productos`.
  * "dos empanadas de queso, una bebida y tres frunas" →
  *   [{ id: 'empanada-queso', cantidad: 2 }, { id: 'bebida-lata', cantidad: 1 }, { id: 'fruna', cantidad: 3 }]
  */
-export function interpretarVoz(texto) {
+export function interpretarVoz(texto, productos) {
   const original = normalizar(texto)
   let trabajo = original
   const encontrados = []
 
-  for (const f of FRASES) {
+  for (const f of frasesDe(productos)) {
     f.regex.lastIndex = 0
     let m
     while ((m = f.regex.exec(trabajo)) !== null) {

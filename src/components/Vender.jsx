@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { PRODUCTOS, PRODUCTO_POR_ID, precioDe } from '../productos.js'
+import { catalogoDe, precioDe } from '../productos.js'
 import { hoy, pesos } from '../lib/formato.js'
 import { registrarVenta, totalDelDia } from '../lib/ventas.js'
 import BotonVoz from './BotonVoz.jsx'
 
-export default function Vender({ version, onVenta }) {
+export default function Vender({ usuario, version, onVenta }) {
+  const catalogo = catalogoDe(usuario)
   const [carrito, setCarrito] = useState({}) // { idProducto: cantidad }
   const [pagaCon, setPagaCon] = useState('')
   const [guardando, setGuardando] = useState(false)
@@ -41,7 +42,7 @@ export default function Vender({ version, onVenta }) {
     })
 
   const items = Object.entries(carrito).map(([id, cantidad]) => {
-    const p = PRODUCTO_POR_ID[id]
+    const p = catalogo.productos.find((x) => x.id === id)
     return { id, nombre: p.nombre, precio: p.precio, cantidad, subtotal: precioDe(p, cantidad), promo: p.promo }
   })
   const total = items.reduce((s, i) => s + i.subtotal, 0)
@@ -55,6 +56,7 @@ export default function Vender({ version, onVenta }) {
       const { pendiente } = await registrarVenta(
         items.map(({ promo: _promo, ...i }) => i),
         metodoPago,
+        usuario,
       )
       setPreguntaPago(false)
       setCarrito({})
@@ -81,10 +83,10 @@ export default function Vender({ version, onVenta }) {
         {hoyTotal && <span className="suave">{hoyTotal.ventas} ventas</span>}
       </section>
 
-      <BotonVoz onProductos={agregarVarios} />
+      <BotonVoz catalogo={catalogo} onProductos={agregarVarios} />
 
       <section className="productos" aria-label="Productos">
-        {PRODUCTOS.map((p) => {
+        {catalogo.productos.map((p) => {
           const cant = carrito[p.id] ?? 0
           return (
             <button
